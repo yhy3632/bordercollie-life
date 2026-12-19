@@ -1,5 +1,5 @@
 /* 보더콜리 키우기 서비스 워커: 캐시 우선 (오프라인 플레이) */
-const CACHE = "bcollie-v031-qa";
+const CACHE = "bcollie-v032-qa";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./art/adult_carry_ball.webp", "./art/adult_carry_scrap.webp", "./art/bg_bed.webp", "./art/bg_house_in.webp", "./art/bg_room2.webp", "./art/junior_carry_ball.webp", "./art/junior_carry_scrap.webp", "./art/puppy_carry_ball.webp", "./art/puppy_carry_scrap.webp", "./art/puppy_wlk0.webp", "./art/puppy_wlk1.webp", "./art/puppy_wlk2.webp", "./art/puppy_wlk3.webp", "./art/puppy_wlk4.webp", "./art/puppy_wlk5.webp", "./art/puppy_wlk6.webp", "./art/puppy_wlk7.webp", "./art/senior_carry_ball.webp", "./art/senior_carry_scrap.webp"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

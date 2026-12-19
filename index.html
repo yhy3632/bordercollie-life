@@ -1688,7 +1688,7 @@ i18nDom(document.body);
 /* =====================================================================
    00. 코어: 도우미 · 설정 · 저장 데이터(버전/이전) · 게임 시간
    ===================================================================== */
-const VERSION = "0.3.1";
+const VERSION = "0.3.2";
 /* v0.13.0 빌드 플래그: __DEV_BUILD__ 는 build.py가 맨 앞에 넣어요 (기본 false = 릴리스/Play, --debug 일 때만 true) */
 const DEV_ON = typeof __DEV_BUILD__ !== "undefined" && __DEV_BUILD__ === true;
 /* Google Play 결제(Billing)를 붙이기 전까지는 false: 후원 팩·결제 화면을 아예 보여 주지 않아요 */
@@ -13368,6 +13368,59 @@ function bubbleSafe(hr) {
       });
     } catch (e) { console.warn(e); }
     return r; }; }
+/* v0.3.2: 말풍선이 강아지 머리·귀 위를 덮지 않게 — 실제 그림의 가장 윗부분(귀 끝)보다 항상 위로 */
+{ const pb1 = placeMollyBubble; placeMollyBubble = function () {
+    const r = pb1.apply(this, arguments);
+    try { v032ClearHead(); } catch (e) { console.warn(e); }
+    return r; }; }
+function v032ClearHead() {
+  const b = $("bubble"); if (!b || !b.classList.contains("on") || b.style.visibility === "hidden") return;
+  const dog0 = visibleMollyEl(); if (!dog0) return;
+  const dd = dog0.matches && dog0.matches(".dog") ? dog0 : (dog0.querySelector && dog0.querySelector(".dog")) || dog0;
+  if (!dd || !dd.getBoundingClientRect) return;
+  const host = $("app") || document.body, hr = host.getBoundingClientRect();
+  const dr = dd.getBoundingClientRect(); if (dr.width < 4) return;
+  const sk = typeof v111Key === "function" ? v111Key(dd) : "", l = sk && typeof LM === "object" ? LM[sk] : null;
+  const Wd = (l && l.W) || 410, Hd = (l && l.H) || 460;
+  const k = Math.min(dr.width / Wd, dr.height / Hd), ox = dr.left + (dr.width - Wd * k) / 2, oy = dr.bottom - Hd * k;
+  const bb = l && l.bb ? l.bb : [0, 0, Wd, Hd];
+  const flip = parseFloat(getComputedStyle(dd).getPropertyValue("--flip")) || 1;
+  let sl = ox + bb[0] * k, sr = ox + bb[2] * k;
+  if (flip < 0) { const a = ox + (Wd - bb[2]) * k, c = ox + (Wd - bb[0]) * k; sl = a; sr = c; }
+  const sTop = oy + bb[1] * k;
+  const bw = b.offsetWidth, bh = b.offsetHeight; if (bw < 4) return;
+  const br = b.getBoundingClientRect();
+  let left = br.left - hr.left, top = br.top - hr.top;
+  const tail = b.classList.contains("side") ? 0 : 10;   // 아래쪽 꼬리 포함
+  const clear = 16;   // 귀 끝과 말풍선 꼬리 사이 여유 (가장자리 -3px 사례 포함)
+  const dogL = sl - hr.left, dogR = sr - hr.left, dogT = sTop - hr.top;
+  const hOverlap = !(left + bw <= dogL - 2 || left >= dogR + 2);
+  if (!hOverlap) return;
+  const limit = dogT - clear - tail;          // 말풍선 아래끝(꼬리 포함)이 여기보다 위여야 함
+  if (top + bh <= limit) return;
+  const sf = bubbleSafe(hr);
+  const want = limit - bh;
+  if (want >= sf.top) {
+    top = want;
+    b.classList.remove("side", "side-left");
+  } else {
+    // 위로 올릴 공간이 없으면 강아지 옆(머리 옆)으로 비켜 냄
+    const cands = [dogR + 6, dogL - bw - 6].filter(v => v >= sf.l && v + bw <= sf.r);
+    if (cands.length) {
+      left = cands[0];
+      top = Math.max(sf.top, Math.min(dogT + 4, sf.bot - bh));
+      b.classList.add("side");
+      b.classList.toggle("side-left", left + bw / 2 > (dogL + dogR) / 2);
+    } else {
+      top = sf.top;   // 옆자리도 없으면 안전 영역 맨 위로 (머리와 최대한 떨어지게)
+    }
+  }
+  b.style.left = Math.round(left) + "px";
+  b.style.top = Math.round(top) + "px";
+  const hx = (dogL + dogR) / 2;
+  if (!b.classList.contains("side")) b.style.setProperty("--tail-x", clamp(hx - left, 14, Math.max(14, bw - 14)) + "px");
+  b.dataset.box = [left, top, bw, bh].map(Math.round).join(",");
+}
 /* 짖음 풍선('멍멍!')도 도구 버튼·목표 칩·헤더·다른 풍선·몰리 말풍선을 덮지 않게 빈자리로 옮김 */
 function fitVbub(b, host) {
   try {
